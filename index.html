@@ -672,6 +672,13 @@
         color: var(--text-muted);
       }
 
+      .noscript-notice {
+        margin: 0 0 16px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--status-transfer);
+      }
+
       .hidden {
         display: none !important;
       }
@@ -776,6 +783,11 @@
     </header>
 
     <main id="top" class="main-container">
+      <noscript>
+        <p class="noscript-notice">
+          이 페이지를 사용하려면 브라우저에서 JavaScript를 허용해 주세요.
+        </p>
+      </noscript>
       <div class="page-intro">
         <h1 class="page-title">습득물 등록 및 보관 기한 관리</h1>
         <p class="page-subtitle">
@@ -1009,7 +1021,7 @@
               </div>
             </div>
 
-            <div id="empty-all" class="empty-state hidden">
+            <div id="empty-all" class="empty-state">
               <p class="empty-title">등록된 분실물이 없습니다.</p>
               <p class="empty-desc">
                 왼쪽 입력란에서 물품명, 분류, 발견 장소를 입력해 첫 분실물을 등록해 보세요.
@@ -1496,12 +1508,23 @@
         headerFocusBtn.addEventListener('click', focusRegistrationInput);
         emptyFocusBtn.addEventListener('click', focusRegistrationInput);
 
-        // Initialize dates and list
-        var today = getTodayDateString();
-        foundDateInput.value = today;
-        baseDateInput.value = today;
-        items = loadItems();
-        renderList();
+        function init() {
+          try {
+            var today = getTodayDateString();
+            foundDateInput.value = today;
+            baseDateInput.value = today;
+            items = loadItems();
+            renderList();
+          } catch (e) {
+            // Keep UI visible even if storage or date init fails
+          }
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', init);
+        } else {
+          init();
+        }
       })();
     </script>
   </body>
